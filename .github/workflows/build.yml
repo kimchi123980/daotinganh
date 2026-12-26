@@ -1,0 +1,21 @@
+name: Build IPA
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o ios.zip
+          APP=Payload/DaoEnglish.app
+          mkdir -p $APP
+          xcrun -sdk iphoneos swiftc -parse-as-library -target arm64-apple-ios15.4 App.swift -o $APP/DaoEnglish
+          cp Info.plist index.html $APP/
+          sips -z 120 120 icon-512.png --out $APP/AppIcon60x60@2x.png
+          sips -z 180 180 icon-512.png --out $APP/AppIcon60x60@3x.png
+          codesign -s - --force $APP
+          zip -r DaoEnglish.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DaoEnglish-ipa
+          path: DaoEnglish.ipa
